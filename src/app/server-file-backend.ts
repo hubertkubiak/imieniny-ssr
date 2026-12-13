@@ -1,10 +1,4 @@
-import {
-  FetchBackend,
-  HttpBackend,
-  HttpEvent,
-  HttpRequest,
-  HttpResponse,
-} from '@angular/common/http';
+import { FetchBackend, HttpEvent, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject, Injectable, REQUEST_CONTEXT } from '@angular/core';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -23,17 +17,16 @@ const pliki = new Map<string, Promise<unknown>>();
 /**
  * Backend `HttpClient` na serwerze: dane z `/data/` czyta z dysku, zamiast wysyłać żądanie HTTP
  * do samego siebie. Podmieniamy backend, a nie dodajemy interceptor, bo transfer cache działa
- * tuż przed backendem i interceptor by go ominął. W trakcie buildu nie ma kontekstu, więc
- * żądanie idzie zwykłym fetch, który Angular CLI obsługuje z plików w pamięci.
+ * tuż przed backendem i interceptor by go ominął. W trakcie buildu i w `ng serve` nie ma
+ * kontekstu, więc żądanie idzie zwykłym fetch, który obsługuje Angular CLI.
  */
 @Injectable()
-export class ServerFileBackend implements HttpBackend {
-  private readonly fetchBackend = inject(FetchBackend);
+export class ServerFileBackend extends FetchBackend {
   private readonly kontekst = inject(REQUEST_CONTEXT) as KontekstSerwera | null;
 
-  handle(zadanie: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
+  override handle(zadanie: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     const { pathname } = new URL(zadanie.url, 'http://localhost');
-    if (!this.kontekst || !PLIK_DANYCH.test(pathname)) return this.fetchBackend.handle(zadanie);
+    if (!this.kontekst || !PLIK_DANYCH.test(pathname)) return super.handle(zadanie);
     return from(this.odpowiedz(join(this.kontekst.folderPrzegladarki, pathname), zadanie.url));
   }
 

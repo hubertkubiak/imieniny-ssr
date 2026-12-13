@@ -5,11 +5,15 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { KontekstSerwera } from './app/server-file-backend';
 
 const folderPrzegladarki = join(import.meta.dirname, '../browser');
-const kontekst: KontekstSerwera = { folderPrzegladarki };
+/** W `ng serve` nie ma folderu z buildem, wtedy dane idą przez fetch. */
+const kontekst: KontekstSerwera | undefined = existsSync(join(folderPrzegladarki, 'data'))
+  ? { folderPrzegladarki }
+  : undefined;
 
 const ROK = 'public, max-age=31536000, immutable';
 const DOBA = 'public, max-age=86400';
