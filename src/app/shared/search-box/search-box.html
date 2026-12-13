@@ -1,0 +1,42 @@
+<label [attr.for]="idPola()">{{ etykieta() }}</label>
+<div class="pole">
+  <input
+    #pole
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    autocapitalize="words"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [id]="idPola()"
+    [attr.placeholder]="placeholder() || null"
+    [attr.aria-expanded]="otwarte()"
+    [attr.aria-controls]="otwarte() ? idPola() + '-lista' : null"
+    [attr.aria-activedescendant]="aktywna() >= 0 ? idPola() + '-opcja-' + aktywna() : null"
+    [attr.aria-invalid]="blad() ? true : null"
+    [attr.aria-describedby]="blad() ? idPola() + '-blad' : null"
+    (focus)="naFokus()"
+    (input)="naWpisanie(pole.value)"
+    (keydown)="naKlawisz($event)"
+    (blur)="naBlur()"
+  />
+  @if (otwarte()) {
+    <ul role="listbox" [id]="idPola() + '-lista'" [attr.aria-label]="'Podpowiedzi: ' + etykieta()">
+      @for (podpowiedz of podpowiedzi(); track podpowiedz.slug) {
+        <!-- mousedown zamiast click: nie odbiera polu fokusu -->
+        <li
+          role="option"
+          [id]="idPola() + '-opcja-' + $index"
+          [attr.aria-selected]="$index === aktywna()"
+          (mousedown)="$event.preventDefault()"
+          (click)="wybierz(podpowiedz)"
+        >
+          {{ podpowiedz.imie }}
+        </li>
+      }
+    </ul>
+  }
+</div>
+@if (blad(); as tresc) {
+  <p class="blad" role="alert" [id]="idPola() + '-blad'">{{ tresc }}</p>
+}

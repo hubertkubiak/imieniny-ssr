@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.pole {
+  position: relative;
+}
+
+ul {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 4px) 0 auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--linia-mocna);
+  border-radius: var(--promien);
+  background: var(--kartka);
+  box-shadow: var(--cien);
+  list-style: none;
+}
+
+li {
+  padding: 0.5rem 0.65rem;
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tlo);
+  }
+
+  &[aria-selected='true'] {
+    background: var(--akcent-tlo);
+    color: #fff;
+  }
+}

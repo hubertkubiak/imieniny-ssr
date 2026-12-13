@@ -1,1 +1,120 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light dark;
+
+  --tlo: light-dark(#e9edf1, #12171d);
+  --kartka: light-dark(#fff, #1c232b);
+  --tusz: light-dark(#17202b, #e8edf2);
+  --tusz-cichy: light-dark(#4a5868, #a3b1bf);
+  --linia: light-dark(#cbd4dd, #303b47);
+  --linia-mocna: light-dark(#75869a, #6f8193);
+  --akcent: light-dark(#b3101f, #ff8a8f);
+  --akcent-tlo: #b3101f;
+  --cien: 0 1px 2px rgb(23 32 43 / 12%), 0 12px 28px -12px rgb(23 32 43 / 30%);
+  --promien: 6px;
+  --szeryfowy: Charter, 'Bitstream Charter', 'Sitka Display', Cambria, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--tlo);
+  color: var(--tusz);
+  font:
+    1.0625rem/1.55 system-ui,
+    sans-serif;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--szeryfowy);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+p {
+  max-width: 65ch;
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--akcent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--akcent);
+  outline-offset: 2px;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linia-mocna);
+  border-radius: var(--promien);
+  background: var(--kartka);
+  color: inherit;
+  font: inherit;
+
+  &::placeholder {
+    color: var(--tusz-cichy);
+    opacity: 1;
+  }
+
+  &[aria-invalid] {
+    border-color: var(--akcent);
+  }
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--akcent-tlo);
+  border-radius: var(--promien);
+  background: var(--akcent-tlo);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #8f0c18;
+  }
+
+  &.cichy {
+    border-color: var(--linia-mocna);
+    background: transparent;
+    color: var(--tusz);
+
+    &:hover {
+      border-color: var(--akcent);
+      color: var(--akcent);
+    }
+  }
+}
+
+.blad {
+  margin: 0.35rem 0 0;
+  color: var(--akcent);
+  font-size: 0.95rem;
+}

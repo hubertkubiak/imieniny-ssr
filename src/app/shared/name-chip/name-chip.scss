@@ -1,0 +1,16 @@
+:host {
+  display: inline-block;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--linia-mocna);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--akcent);
+    text-decoration-color: currentColor;
+  }
+}
