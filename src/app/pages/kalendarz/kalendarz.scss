@@ -1,0 +1,82 @@
+.naglowek {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr));
+  gap: 1px;
+  border: 1px solid var(--linia);
+  border-radius: var(--promien);
+  overflow: hidden;
+  background: var(--kartka);
+
+  > li {
+    padding: 0.6rem 0.8rem 0.9rem;
+    box-shadow: 0 0 0 1px var(--linia);
+  }
+}
+
+time {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--szeryfowy);
+  font-size: 1.75rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+ul {
+  font-size: 0.95rem;
+}
+
+.dzis {
+  // Link po najechaniu i focus używają akcentu; na czerwonym tle musi być biały.
+  --akcent: #fff;
+  --linia-mocna: rgb(255 255 255 / 60%);
+
+  background: var(--akcent-tlo);
+  color: #fff;
+}
+
+@media (width < 30rem) {
+  ol > li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    align-items: baseline;
+    padding-block: 0.5rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
+    font-size: 1.05rem;
+  }
+}

@@ -1,0 +1,93 @@
+.dzis {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+// Kartka z kalendarza ściennego: czerwony pasek miesiąca z dziurkami u góry.
+.kartka {
+  display: grid;
+  width: clamp(9rem, 26vw, 14rem);
+  border-radius: 4px;
+  background: var(--kartka);
+  box-shadow: var(--cien);
+  text-align: center;
+}
+
+.miesiac {
+  padding: 0.85rem 0.5rem 0.5rem;
+  border-radius: 4px 4px 0 0;
+  background:
+    radial-gradient(circle at 50% 0.35rem, var(--tlo) 0.14rem, transparent 0.17rem) 0 0 / 1rem 100%
+      round,
+    var(--akcent-tlo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.numer {
+  padding-top: 0.06em;
+  font-family: var(--szeryfowy);
+  font-size: clamp(5.5rem, 17vw, 9rem);
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dzien-tygodnia {
+  padding-bottom: 0.9rem;
+  color: var(--tusz-cichy);
+}
+
+h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+}
+
+.wstep,
+.data-jutra {
+  margin-bottom: 0.25rem;
+  color: var(--tusz-cichy);
+}
+
+.imiona {
+  margin: 0;
+  padding: 0;
+  font-family: var(--szeryfowy);
+  font-size: clamp(1.9rem, 6.5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  list-style: none;
+
+  &.male {
+    font-size: 1.5rem;
+    line-height: 1.4;
+  }
+}
+
+.obok {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem clamp(2rem, 6vw, 4rem);
+  margin-block: clamp(2.25rem, 6vw, 4rem);
+}
+
+form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.z-listy {
+  min-height: 9rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linia);
+}
+
+@media (width < 30rem) {
+  .dzis {
+    grid-template-columns: 1fr;
+  }
+}

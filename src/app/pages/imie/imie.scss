@@ -1,0 +1,35 @@
+.daty {
+  max-width: none;
+  font-family: var(--szeryfowy);
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.3;
+
+  time {
+    white-space: nowrap;
+  }
+}
+
+.najblizsza {
+  min-height: 2rem;
+}
+
+.akcje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-block: 1.5rem 3rem;
+
+  [aria-disabled] {
+    cursor: default;
+  }
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

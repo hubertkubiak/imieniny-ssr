@@ -1,0 +1,60 @@
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: start;
+  gap: 1rem;
+  margin-top: 2rem;
+
+  button {
+    margin-top: 2rem; // wysokość etykiety pola, żeby przycisk stał w linii z polami
+  }
+}
+
+.komunikat {
+  min-height: 1.6rem;
+  margin-block: 0.75rem;
+  color: var(--tusz-cichy);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--linia);
+}
+
+.osoba {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  a {
+    margin-right: 0.5rem;
+    font-family: var(--szeryfowy);
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+}
+
+span.cichy,
+time {
+  color: var(--tusz-cichy);
+}
+
+@media (width < 40rem) {
+  form {
+    grid-template-columns: 1fr;
+
+    button {
+      margin-top: 0;
+    }
+  }
+}

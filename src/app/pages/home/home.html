@@ -1,0 +1,61 @@
+<section class="dzis">
+  <div class="kartka" aria-hidden="true">
+    <span class="miesiac">{{ dzisiaj().miesiac }}</span>
+    <span class="numer">{{ dzisiaj().numer }}</span>
+    <span class="dzien-tygodnia">{{ dzisiaj().dzienTygodnia }}</span>
+  </div>
+  <div>
+    <h1>
+      <time [attr.datetime]="dzisiaj().dzien">{{ dzisiaj().data }}</time>
+    </h1>
+    <p class="wstep">Dziś imieniny obchodzą:</p>
+    <ul class="imiona">
+      @for (imie of dzisiaj().imiona; track imie) {
+        <li><app-name-chip [imie]="imie" /></li>
+      }
+    </ul>
+  </div>
+</section>
+
+<div class="obok">
+  <section>
+    <h2>Jutro</h2>
+    <p class="data-jutra">
+      <time [attr.datetime]="jutro().dzien">{{ jutro().data }}</time>
+    </p>
+    <ul class="imiona male">
+      @for (imie of jutro().imiona; track imie) {
+        <li><app-name-chip [imie]="imie" /></li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h2>Kiedy ma imieniny…</h2>
+    <form role="search" (submit)="$event.preventDefault(); szukaj()">
+      <app-search-box
+        idPola="szukaj"
+        etykieta="Imię"
+        placeholder="np. Łucja"
+        [value]="szukane()"
+        (valueChange)="szukane.set($event); nieznane.set('')"
+        (wybrano)="przejdz($event.slug)"
+      />
+      <button type="submit">Sprawdź</button>
+    </form>
+    <p class="blad" role="status">
+      @if (nieznane()) {
+        Nie mamy w kalendarzu imienia „{{ nieznane() }}”.
+      }
+    </p>
+  </section>
+</div>
+
+<section class="z-listy">
+  <h2>Najbliższe imieniny z Twojej listy</h2>
+  @defer (on viewport; hydrate on viewport) {
+    <app-najblizsze-z-listy />
+  } @placeholder {
+    <p>Wczytuję Twoją listę…</p>
+  }
+</section>

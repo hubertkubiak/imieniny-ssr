@@ -1,0 +1,21 @@
+ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  padding-block: 0.4rem;
+}
+
+a {
+  overflow-wrap: anywhere;
+}
+
+time {
+  color: var(--tusz-cichy);
+}

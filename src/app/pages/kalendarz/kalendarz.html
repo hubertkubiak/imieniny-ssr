@@ -1,0 +1,33 @@
+<div class="naglowek">
+  <h1>{{ nazwa() }}</h1>
+  <nav aria-label="Miesiące">
+    <a
+      [routerLink]="['/kalendarz', poprzedni().numer]"
+      [attr.aria-label]="'Poprzedni miesiąc: ' + poprzedni().nazwa"
+    >
+      <span aria-hidden="true">←</span> {{ poprzedni().nazwa }}
+    </a>
+    <a
+      [routerLink]="['/kalendarz', nastepny().numer]"
+      [attr.aria-label]="'Następny miesiąc: ' + nastepny().nazwa"
+    >
+      {{ nastepny().nazwa }} <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</div>
+
+<ol>
+  @for (dzien of dni(); track dzien.data) {
+    <li
+      [class.dzis]="dzien.data === dzisiejszyDzien()"
+      [attr.aria-current]="dzien.data === dzisiejszyDzien() ? 'date' : null"
+    >
+      <time [attr.datetime]="dzien.data">{{ dzien.numer }}</time>
+      <ul [attr.aria-label]="dzien.opis">
+        @for (imie of dzien.imiona; track imie) {
+          <li><app-name-chip [imie]="imie" /></li>
+        }
+      </ul>
+    </li>
+  }
+</ol>
