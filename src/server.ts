@@ -5,50 +5,52 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import type { KontekstSerwera } from './app/server-file-backend';
 
-const browserDistFolder = join(import.meta.dirname, '../browser');
+const folderPrzegladarki = join(import.meta.dirname, '../browser');
+const kontekst: KontekstSerwera = { folderPrzegladarki };
+
+const ROK = 'public, max-age=31536000, immutable';
+const DOBA = 'public, max-age=86400';
+const PIEC_MINUT = 'public, max-age=300';
+
+/** Nazwy z hashem treści (np. `main-OED5NCTO.js`) nigdy nie zmieniają zawartości. */
+const PLIK_Z_HASHEM = /-[\w-]{8}\.(js|css)$/;
+const STRONA_Z_PRERENDERU = /^\/(imie|kalendarz)\/[^/]+\/?$/;
 
 const app = express();
+app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
-
-/**
- * Serve static files from /browser
- */
 app.use(
-  express.static(browserDistFolder, {
-    maxAge: '1y',
+  express.static(folderPrzegladarki, {
     index: false,
     redirect: false,
+    setHeaders: (res, sciezka) => {
+      res.setHeader('Cache-Control', PLIK_Z_HASHEM.test(basename(sciezka)) ? ROK : DOBA);
+    },
   }),
 );
 
-/**
- * Handle all other requests by rendering the Angular application.
- */
 app.use((req, res, next) => {
   angularApp
-    .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .handle(req, kontekst)
+    .then((odpowiedz) => {
+      if (!odpowiedz) return next();
+      odpowiedz.headers.set('Cache-Control', cacheControl(req.path, odpowiedz.status));
+      return writeResponseToNodeResponse(odpowiedz, res);
+    })
     .catch(next);
 });
 
-/**
- * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
- */
+function cacheControl(sciezka: string, status: number): string {
+  if (status !== 200) return 'no-cache';
+  if (sciezka === '/') return PIEC_MINUT;
+  // HTML wskazuje na pliki z hashem, więc rok w cache zepsułby stronę po wdrożeniu nowej wersji.
+  return STRONA_Z_PRERENDERU.test(sciezka) ? DOBA : 'no-cache';
+}
+
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || 4000;
   app.listen(port, (error) => {
@@ -56,11 +58,9 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
       throw error;
     }
 
-    console.log(`Node Express server listening on http://localhost:${port}`);
+    console.log(`Serwer działa: http://localhost:${port}`);
   });
 }
 
-/**
- * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
- */
+/** Używany przez Angular CLI (dev server i build). */
 export const reqHandler = createNodeRequestHandler(app);
