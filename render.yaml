@@ -1,0 +1,15 @@
+# Blueprint dla Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: imieniny-ssr
+    runtime: node
+    plan: free
+    region: frankfurt # nie da się zmienić po utworzeniu usługi
+    buildCommand: npm ci --include=dev && npm run build
+    # Angular odrzuca żądania z nieznanych hostów (błąd 400). Render sam podaje adres *.onrender.com.
+    # Własną domenę dopisz po przecinku: NG_ALLOWED_HOSTS="$RENDER_EXTERNAL_HOSTNAME,imieniny.pl"
+    startCommand: NG_ALLOWED_HOSTS="$RENDER_EXTERNAL_HOSTNAME" npm run serve:ssr:imieniny
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.1
