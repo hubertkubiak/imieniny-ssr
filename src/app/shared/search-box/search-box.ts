@@ -87,7 +87,8 @@ export class SearchBox implements FormValueControl<string> {
 
   protected naBlur(): void {
     this.zwin();
-    this.touch.emit();
+    // Samo opuszczenie pustego pola to nie błąd; brak imienia zgłosi dopiero wysłanie formularza.
+    if (this.value()) this.touch.emit();
   }
 
   protected naKlawisz(zdarzenie: KeyboardEvent): void {
