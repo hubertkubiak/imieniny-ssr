@@ -1,6 +1,6 @@
-import { dopelniacz } from './odmiana';
+import { genitive } from './declension';
 
-describe('dopelniacz', () => {
+describe('genitive', () => {
   it.each([
     ['Mieczysław', 'Mieczysława'],
     ['Maria', 'Marii'],
@@ -19,7 +19,7 @@ describe('dopelniacz', () => {
     ['Aleksander', 'Aleksandra'],
     ['Emil', 'Emila'],
     ['Beatrycze', 'Beatrycze'],
-  ])('%s → %s', (imie, oczekiwane) => {
-    expect(dopelniacz(imie)).toBe(oczekiwane);
+  ])('%s → %s', (name, expected) => {
+    expect(genitive(name)).toBe(expected);
   });
 });

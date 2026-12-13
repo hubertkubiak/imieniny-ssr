@@ -12,13 +12,13 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormValueControl, ValidationError } from '@angular/forms/signals';
-import { ImieninyDataService } from '../../core/imieniny-data.service';
-import { Podpowiedz, szukajImion } from './szukaj-imion';
+import { NameDayDataService } from '../../core/name-day-data.service';
+import { searchNames, Suggestion } from './search-names';
 
 /**
- * Pole imienia z podpowiedziami (wzorzec ARIA „combobox” z listą). Indeks imion pobiera dopiero
- * po pierwszym użyciu, żeby nie obciążać nim HTML-a z serwera. Działa też jako kontrolka
- * Signal Forms (`[formField]`).
+ * A name input with suggestions (the ARIA "combobox" pattern with a listbox). It fetches the name
+ * index only on first use, to keep it out of the server-rendered HTML. Also works as a Signal Forms
+ * control (`[formField]`).
  */
 @Component({
   selector: 'app-search-box',
@@ -26,106 +26,104 @@ import { Podpowiedz, szukajImion } from './szukaj-imion';
   styleUrl: './search-box.scss',
 })
 export class SearchBox implements FormValueControl<string> {
-  private readonly dane = inject(ImieninyDataService);
+  private readonly data = inject(NameDayDataService);
 
-  readonly idPola = input.required<string>();
-  readonly etykieta = input.required<string>();
+  readonly inputId = input.required<string>();
+  readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly value = model('');
   readonly invalid = input(false);
   readonly touched = input(false);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   readonly touch = output<void>();
-  readonly wybrano = output<Podpowiedz>();
+  readonly selected = output<Suggestion>();
 
-  private readonly pole = viewChild.required<ElementRef<HTMLInputElement>>('pole');
-  private readonly uzyte = signal(false);
-  private readonly rozwiniete = signal(false);
-  private readonly indeks = rxResource({
-    params: () => this.uzyte() || undefined,
-    stream: () => this.dane.indeks$,
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
+  private readonly used = signal(false);
+  private readonly expanded = signal(false);
+  private readonly index = rxResource({
+    params: () => this.used() || undefined,
+    stream: () => this.data.index$,
   });
 
-  protected readonly aktywna = signal(-1);
-  protected readonly podpowiedzi = computed(() =>
-    this.rozwiniete() && this.indeks.hasValue()
-      ? szukajImion(this.indeks.value(), this.value())
-      : [],
+  protected readonly activeIndex = signal(-1);
+  protected readonly suggestions = computed(() =>
+    this.expanded() && this.index.hasValue() ? searchNames(this.index.value(), this.value()) : [],
   );
-  protected readonly otwarte = computed(() => this.podpowiedzi().length > 0);
-  protected readonly blad = computed(() => {
-    if (this.indeks.error()) return 'Nie udało się pobrać listy imion. Odśwież stronę.';
+  protected readonly isOpen = computed(() => this.suggestions().length > 0);
+  protected readonly error = computed(() => {
+    if (this.index.error()) return 'Nie udało się pobrać listy imion. Odśwież stronę.';
     return this.touched() && this.invalid() ? this.errors()[0]?.message : undefined;
   });
 
   constructor() {
-    let pierwszyRaz = true;
+    let firstRun = true;
     afterRenderEffect(() => {
-      const wartosc = this.value();
-      const pole = this.pole().nativeElement;
-      // Tekst wpisany jeszcze przed hydracją ma pierwszeństwo przed pustym modelem.
-      if (pierwszyRaz && !wartosc && pole.value) this.value.set(pole.value);
-      else if (pole.value !== wartosc) pole.value = wartosc;
-      pierwszyRaz = false;
+      const value = this.value();
+      const field = this.field().nativeElement;
+      // Text typed before hydration takes precedence over the empty model.
+      if (firstRun && !value && field.value) this.value.set(field.value);
+      else if (field.value !== value) field.value = value;
+      firstRun = false;
     });
   }
 
   focus(): void {
-    this.pole().nativeElement.focus();
+    this.field().nativeElement.focus();
   }
 
-  protected naFokus(): void {
-    this.uzyte.set(true);
+  protected onFocus(): void {
+    this.used.set(true);
   }
 
-  protected naWpisanie(tekst: string): void {
-    this.uzyte.set(true);
-    this.value.set(tekst);
-    this.aktywna.set(-1);
-    this.rozwiniete.set(true);
+  protected onInput(text: string): void {
+    this.used.set(true);
+    this.value.set(text);
+    this.activeIndex.set(-1);
+    this.expanded.set(true);
   }
 
-  protected naBlur(): void {
-    this.zwin();
-    // Samo opuszczenie pustego pola to nie błąd; brak imienia zgłosi dopiero wysłanie formularza.
+  protected onBlur(): void {
+    this.collapse();
+    // Leaving an empty field is not an error; a missing name is reported only on form submit.
     if (this.value()) this.touch.emit();
   }
 
-  protected naKlawisz(zdarzenie: KeyboardEvent): void {
-    const { key } = zdarzenie;
-    if (key === 'Escape' && this.otwarte()) {
-      zdarzenie.preventDefault();
-      this.zwin();
+  protected onKeydown(event: KeyboardEvent): void {
+    const { key } = event;
+    if (key === 'Escape' && this.isOpen()) {
+      event.preventDefault();
+      this.collapse();
     } else if (key === 'ArrowDown' || key === 'ArrowUp') {
-      zdarzenie.preventDefault();
-      this.rozwiniete.set(true);
-      this.przesun(key === 'ArrowDown' ? 1 : -1);
+      event.preventDefault();
+      this.expanded.set(true);
+      this.moveActive(key === 'ArrowDown' ? 1 : -1);
     } else if (key === 'Enter') {
-      const podpowiedz = this.podpowiedzi()[this.aktywna()];
-      if (podpowiedz) {
-        zdarzenie.preventDefault();
-        this.wybierz(podpowiedz);
+      const suggestion = this.suggestions()[this.activeIndex()];
+      if (suggestion) {
+        event.preventDefault();
+        this.select(suggestion);
       } else {
-        this.zwin();
+        this.collapse();
       }
     }
   }
 
-  protected wybierz(podpowiedz: Podpowiedz): void {
-    this.value.set(podpowiedz.imie);
-    this.zwin();
-    this.wybrano.emit(podpowiedz);
+  protected select(suggestion: Suggestion): void {
+    this.value.set(suggestion.name);
+    this.collapse();
+    this.selected.emit(suggestion);
   }
 
-  /** Pozycje krążą cyklicznie, a -1 oznacza samo pole tekstowe. */
-  private przesun(krok: 1 | -1): void {
-    const pozycji = this.podpowiedzi().length + 1;
-    if (pozycji === 1) return;
-    this.aktywna.update((aktywna) => ((aktywna + 1 + krok + pozycji) % pozycji) - 1);
+  /** Positions wrap around, and -1 stands for the text input itself. */
+  private moveActive(step: 1 | -1): void {
+    const positions = this.suggestions().length + 1;
+    if (positions === 1) return;
+    this.activeIndex.update((active) => ((active + 1 + step + positions) % positions) - 1);
   }
 
-  private zwin(): void {
-    this.rozwiniete.set(false);
-    this.aktywna.set(-1);
+  private collapse(): void {
+    this.expanded.set(false);
+    this.activeIndex.set(-1);
   }
 }

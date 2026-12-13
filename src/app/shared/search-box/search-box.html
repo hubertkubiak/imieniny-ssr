@@ -1,42 +1,44 @@
-<label [attr.for]="idPola()">{{ etykieta() }}</label>
-<div class="pole">
+<label [attr.for]="inputId()">{{ label() }}</label>
+<div class="field">
   <input
-    #pole
+    #field
     type="text"
     role="combobox"
     autocomplete="off"
     autocapitalize="words"
     spellcheck="false"
     aria-autocomplete="list"
-    [id]="idPola()"
+    [id]="inputId()"
     [attr.placeholder]="placeholder() || null"
-    [attr.aria-expanded]="otwarte()"
-    [attr.aria-controls]="otwarte() ? idPola() + '-lista' : null"
-    [attr.aria-activedescendant]="aktywna() >= 0 ? idPola() + '-opcja-' + aktywna() : null"
-    [attr.aria-invalid]="blad() ? true : null"
-    [attr.aria-describedby]="blad() ? idPola() + '-blad' : null"
-    (focus)="naFokus()"
-    (input)="naWpisanie(pole.value)"
-    (keydown)="naKlawisz($event)"
-    (blur)="naBlur()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? inputId() + '-list' : null"
+    [attr.aria-activedescendant]="
+      activeIndex() >= 0 ? inputId() + '-option-' + activeIndex() : null
+    "
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() ? inputId() + '-error' : null"
+    (focus)="onFocus()"
+    (input)="onInput(field.value)"
+    (keydown)="onKeydown($event)"
+    (blur)="onBlur()"
   />
-  @if (otwarte()) {
-    <ul role="listbox" [id]="idPola() + '-lista'" [attr.aria-label]="'Podpowiedzi: ' + etykieta()">
-      @for (podpowiedz of podpowiedzi(); track podpowiedz.slug) {
-        <!-- mousedown zamiast click: nie odbiera polu fokusu -->
+  @if (isOpen()) {
+    <ul role="listbox" [id]="inputId() + '-list'" [attr.aria-label]="'Podpowiedzi: ' + label()">
+      @for (suggestion of suggestions(); track suggestion.slug) {
+        <!-- prevented mousedown: clicking an option does not take focus away from the input -->
         <li
           role="option"
-          [id]="idPola() + '-opcja-' + $index"
-          [attr.aria-selected]="$index === aktywna()"
+          [id]="inputId() + '-option-' + $index"
+          [attr.aria-selected]="$index === activeIndex()"
           (mousedown)="$event.preventDefault()"
-          (click)="wybierz(podpowiedz)"
+          (click)="select(suggestion)"
         >
-          {{ podpowiedz.imie }}
+          {{ suggestion.name }}
         </li>
       }
     </ul>
   }
 </div>
-@if (blad(); as tresc) {
-  <p class="blad" role="alert" [id]="idPola() + '-blad'">{{ tresc }}</p>
+@if (error(); as message) {
+  <p class="error" role="alert" [id]="inputId() + '-error'">{{ message }}</p>
 }

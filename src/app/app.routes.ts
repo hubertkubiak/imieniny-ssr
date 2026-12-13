@@ -1,48 +1,47 @@
 import { inject } from '@angular/core';
 import { CanMatchFn, ResolveFn, Routes } from '@angular/router';
 import { map } from 'rxjs';
-import { DzisService } from './core/dzis.service';
-import { ImieninyDataService } from './core/imieniny-data.service';
-import { KalendarzImienin, WpisImienia } from './core/imieniny.model';
+import { NameDayDataService } from './core/name-day-data.service';
+import { NameDayCalendar, NameEntry } from './core/name-day.model';
+import { TodayService } from './core/today.service';
 
-/** Nieznany slug nie pasuje do trasy, więc żądanie trafia do `**` i dostaje 404. */
-const znaneImie: CanMatchFn = (_, segmenty) =>
-  inject(ImieninyDataService).czyIstnieje(segmenty[1].path);
+/** An unknown slug does not match the route, so the request falls through to `**` and gets a 404. */
+const knownName: CanMatchFn = (_, segments) => inject(NameDayDataService).exists(segments[1].path);
 
-const poprawnyMiesiac: CanMatchFn = (_, segmenty) => /^(0[1-9]|1[0-2])$/.test(segmenty[1].path);
+const validMonth: CanMatchFn = (_, segments) => /^(0[1-9]|1[0-2])$/.test(segments[1].path);
 
-const kalendarz: ResolveFn<KalendarzImienin> = () => inject(ImieninyDataService).kalendarz$;
+const calendar: ResolveFn<NameDayCalendar> = () => inject(NameDayDataService).calendar$;
 
-const wpis: ResolveFn<WpisImienia> = ({ params }) =>
-  inject(ImieninyDataService).indeks$.pipe(map((indeks) => indeks[params['slug']]));
+const entry: ResolveFn<NameEntry> = ({ params }) =>
+  inject(NameDayDataService).index$.pipe(map((index) => index[params['slug']]));
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
-    resolve: { kalendarz },
+    resolve: { calendar },
   },
   {
     path: 'imie/:slug',
-    canMatch: [znaneImie],
-    loadComponent: () => import('./pages/imie/imie').then((m) => m.Imie),
-    resolve: { wpis },
+    canMatch: [knownName],
+    loadComponent: () => import('./pages/name-details/name-details').then((m) => m.NameDetails),
+    resolve: { entry },
   },
   {
     path: 'kalendarz',
     pathMatch: 'full',
-    redirectTo: () => `/kalendarz/${inject(DzisService).dzis().slice(5, 7)}`,
+    redirectTo: () => `/kalendarz/${inject(TodayService).today().slice(5, 7)}`,
   },
   {
-    path: 'kalendarz/:miesiac',
-    canMatch: [poprawnyMiesiac],
-    loadComponent: () => import('./pages/kalendarz/kalendarz').then((m) => m.Kalendarz),
-    resolve: { kalendarz },
+    path: 'kalendarz/:month',
+    canMatch: [validMonth],
+    loadComponent: () => import('./pages/calendar/calendar').then((m) => m.Calendar),
+    resolve: { calendar },
   },
   {
     path: 'moje',
-    loadComponent: () => import('./pages/moje/moje').then((m) => m.Moje),
+    loadComponent: () => import('./pages/my-list/my-list').then((m) => m.MyList),
   },
   {
     path: '**',

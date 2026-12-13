@@ -13,14 +13,14 @@ import { SeoService } from '../../core/seo.service';
 })
 export class NotFound {
   constructor() {
-    // Trasa `**` ma status 404 w app.routes.server.ts, ale nieznany slug i miesiąc
-    // serwer dopasowuje do `/imie/:slug` i `/kalendarz/:miesiac`, więc ustawiamy go też tutaj.
-    const odpowiedz = inject(RESPONSE_INIT, { optional: true });
-    if (odpowiedz) odpowiedz.status = 404;
+    // The `**` route has the 404 status in app.routes.server.ts, but the server matches unknown slugs
+    // and months to `/imie/:slug` and `/kalendarz/:month`, so the status is also set here.
+    const response = inject(RESPONSE_INIT, { optional: true });
+    if (response) response.status = 404;
 
-    inject(SeoService).ustaw({
-      tytul: 'Nie ma takiej strony (404)',
-      opis: 'Ten adres nie istnieje albo tego imienia nie ma w kalendarzu.',
+    inject(SeoService).update({
+      title: 'Nie ma takiej strony (404)',
+      description: 'Ten adres nie istnieje albo tego imienia nie ma w kalendarzu.',
     });
   }
 }

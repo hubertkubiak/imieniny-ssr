@@ -1,60 +1,60 @@
-<section class="dzis">
-  <div class="kartka" aria-hidden="true">
-    <span class="miesiac">{{ dzisiaj().miesiac }}</span>
-    <span class="numer">{{ dzisiaj().numer }}</span>
-    <span class="dzien-tygodnia">{{ dzisiaj().dzienTygodnia }}</span>
+<section class="today">
+  <div class="calendar-page" aria-hidden="true">
+    <span class="month">{{ today().month }}</span>
+    <span class="day-number">{{ today().dayNumber }}</span>
+    <span class="weekday">{{ today().weekday }}</span>
   </div>
   <div>
     <h1>
-      <time [attr.datetime]="dzisiaj().dzien">{{ dzisiaj().data }}</time>
+      <time [attr.datetime]="today().day">{{ today().label }}</time>
     </h1>
-    <p class="wstep">Dziś imieniny obchodzą:</p>
-    <ul class="imiona">
-      @for (imie of dzisiaj().imiona; track imie) {
-        <li><app-name-chip [imie]="imie" /></li>
+    <p class="intro">Dziś imieniny obchodzą:</p>
+    <ul class="names">
+      @for (name of today().names; track name) {
+        <li><app-name-chip [name]="name" /></li>
       }
     </ul>
   </div>
 </section>
 
-<div class="obok">
+<div class="side-by-side">
   <section>
     <h2>Jutro</h2>
-    <p class="data-jutra">
-      <time [attr.datetime]="jutro().dzien">{{ jutro().data }}</time>
+    <p class="tomorrow-date">
+      <time [attr.datetime]="tomorrow().day">{{ tomorrow().label }}</time>
     </p>
-    <ul class="imiona male">
-      @for (imie of jutro().imiona; track imie) {
-        <li><app-name-chip [imie]="imie" /></li>
+    <ul class="names small">
+      @for (name of tomorrow().names; track name) {
+        <li><app-name-chip [name]="name" /></li>
       }
     </ul>
   </section>
 
   <section>
     <h2>Kiedy ma imieniny…</h2>
-    <form role="search" (submit)="$event.preventDefault(); szukaj()">
+    <form role="search" (submit)="$event.preventDefault(); search()">
       <app-search-box
-        idPola="szukaj"
-        etykieta="Imię"
+        inputId="search"
+        label="Imię"
         placeholder="np. Łucja"
-        [value]="szukane()"
-        (valueChange)="szukane.set($event); nieznane.set('')"
-        (wybrano)="przejdz($event.slug)"
+        [value]="query()"
+        (valueChange)="query.set($event); unknownName.set('')"
+        (selected)="openName($event.slug)"
       />
       <button type="submit">Sprawdź</button>
     </form>
-    <p class="blad" role="status">
-      @if (nieznane()) {
-        Nie mamy w kalendarzu imienia „{{ nieznane() }}”.
+    <p class="error" role="status">
+      @if (unknownName()) {
+        Nie mamy w kalendarzu imienia „{{ unknownName() }}”.
       }
     </p>
   </section>
 </div>
 
-<section class="z-listy">
+<section class="from-list">
   <h2>Najbliższe imieniny z Twojej listy</h2>
   @defer (on viewport; hydrate on viewport) {
-    <app-najblizsze-z-listy />
+    <app-upcoming-from-list />
   } @placeholder {
     <p>Wczytuję Twoją listę…</p>
   }

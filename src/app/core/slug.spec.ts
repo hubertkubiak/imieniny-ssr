@@ -1,6 +1,6 @@
-import { utworzSlug } from './slug';
+import { createSlug } from './slug';
 
-describe('utworzSlug', () => {
+describe('createSlug', () => {
   it.each([
     ['Mieczysław', 'mieczyslaw'],
     ['ŁUCJA', 'lucja'],
@@ -10,7 +10,7 @@ describe('utworzSlug', () => {
     ['ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ', 'acelnoszz-acelnoszz'],
     ['  Jan Paweł ', 'jan-pawel'],
     ['', ''],
-  ])('zamienia „%s” na „%s”', (imie, slug) => {
-    expect(utworzSlug(imie)).toBe(slug);
+  ])('turns "%s" into "%s"', (name, slug) => {
+    expect(createSlug(name)).toBe(slug);
   });
 });

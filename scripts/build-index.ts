@@ -1,46 +1,46 @@
-/** Generuje `public/data/imiona.json` (slug → imię i daty) z `public/data/imieniny.json`. */
+/** Generates `public/data/names.json` (slug → name and dates) from `public/data/imieniny.json`. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { IndeksImion, KalendarzImienin } from '../src/app/core/imieniny.model.ts';
-import { utworzSlug } from '../src/app/core/slug.ts';
+import type { NameDayCalendar, NameIndex } from '../src/app/core/name-day.model.ts';
+import { createSlug } from '../src/app/core/slug.ts';
 
-const daneUrl = new URL('../public/data/', import.meta.url);
-const kalendarz: KalendarzImienin = JSON.parse(
-  readFileSync(new URL('imieniny.json', daneUrl), 'utf8'),
+const dataUrl = new URL('../public/data/', import.meta.url);
+const calendar: NameDayCalendar = JSON.parse(
+  readFileSync(new URL('imieniny.json', dataUrl), 'utf8'),
 );
 
-sprawdzDni(Object.keys(kalendarz));
+checkDays(Object.keys(calendar));
 
-const indeks: IndeksImion = {};
-for (const [dzien, imiona] of Object.entries(kalendarz)) {
-  if (imiona.length < 2 || imiona.length > 5 || new Set(imiona).size !== imiona.length) {
-    throw new Error(`${dzien}: oczekiwano 2–5 różnych imion, jest: ${imiona.join(', ')}`);
+const index: NameIndex = {};
+for (const [monthDay, names] of Object.entries(calendar)) {
+  if (names.length < 2 || names.length > 5 || new Set(names).size !== names.length) {
+    throw new Error(`${monthDay}: expected 2–5 different names, got: ${names.join(', ')}`);
   }
-  for (const imie of imiona) {
-    const slug = utworzSlug(imie);
-    const wpis = (indeks[slug] ??= { imie, daty: [] });
-    if (wpis.imie !== imie) {
-      throw new Error(`Imiona „${wpis.imie}” i „${imie}” mają ten sam slug „${slug}”`);
+  for (const name of names) {
+    const slug = createSlug(name);
+    const entry = (index[slug] ??= { name, dates: [] });
+    if (entry.name !== name) {
+      throw new Error(`Names "${entry.name}" and "${name}" share the same slug "${slug}"`);
     }
-    wpis.daty.push(dzien);
+    entry.dates.push(monthDay);
   }
 }
 
-const posortowany = Object.fromEntries(
-  Object.entries(indeks)
-    .sort(([, a], [, b]) => a.imie.localeCompare(b.imie, 'pl'))
-    .map(([slug, wpis]) => [slug, { ...wpis, daty: wpis.daty.sort() }]),
+const sorted = Object.fromEntries(
+  Object.entries(index)
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name, 'pl'))
+    .map(([slug, entry]) => [slug, { ...entry, dates: entry.dates.sort() }]),
 );
-writeFileSync(new URL('imiona.json', daneUrl), JSON.stringify(posortowany) + '\n');
-console.log(`imiona.json: ${Object.keys(posortowany).length} imion`);
+writeFileSync(new URL('names.json', dataUrl), JSON.stringify(sorted) + '\n');
+console.log(`names.json: ${Object.keys(sorted).length} names`);
 
-/** Plik musi zawierać każdy dzień roku przestępnego, dokładnie raz. */
-function sprawdzDni(klucze: string[]): void {
-  const oczekiwane = Array.from({ length: 366 }, (_, i) =>
+/** The file must contain every day of a leap year exactly once. */
+function checkDays(keys: string[]): void {
+  const expected = Array.from({ length: 366 }, (_, i) =>
     new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(5, 10),
   );
-  const brakujace = oczekiwane.filter((dzien) => !klucze.includes(dzien));
-  const nadmiarowe = klucze.filter((dzien) => !oczekiwane.includes(dzien));
-  if (brakujace.length || nadmiarowe.length) {
-    throw new Error(`Brakujące dni: [${brakujace}], błędne klucze: [${nadmiarowe}]`);
+  const missing = expected.filter((monthDay) => !keys.includes(monthDay));
+  const unexpected = keys.filter((monthDay) => !expected.includes(monthDay));
+  if (missing.length || unexpected.length) {
+    throw new Error(`Missing days: [${missing}], invalid keys: [${unexpected}]`);
   }
 }

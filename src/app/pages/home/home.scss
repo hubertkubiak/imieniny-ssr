@@ -1,42 +1,42 @@
-.dzis {
+.today {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: clamp(1.5rem, 5vw, 3.5rem);
 }
 
-// Kartka z kalendarza ściennego: czerwony pasek miesiąca z dziurkami u góry.
-.kartka {
+// A wall calendar page: the red month strip has punched holes along the top.
+.calendar-page {
   display: grid;
   width: clamp(9rem, 26vw, 14rem);
   border-radius: 4px;
-  background: var(--kartka);
-  box-shadow: var(--cien);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   text-align: center;
 }
 
-.miesiac {
+.month {
   padding: 0.85rem 0.5rem 0.5rem;
   border-radius: 4px 4px 0 0;
   background:
-    radial-gradient(circle at 50% 0.35rem, var(--tlo) 0.14rem, transparent 0.17rem) 0 0 / 1rem 100%
-      round,
-    var(--akcent-tlo);
+    radial-gradient(circle at 50% 0.35rem, var(--background) 0.14rem, transparent 0.17rem) 0 0 /
+      1rem 100% round,
+    var(--accent-background);
   color: #fff;
   font-weight: 600;
 }
 
-.numer {
+.day-number {
   padding-top: 0.06em;
-  font-family: var(--szeryfowy);
+  font-family: var(--font-serif);
   font-size: clamp(5.5rem, 17vw, 9rem);
   font-weight: 700;
   line-height: 1;
 }
 
-.dzien-tygodnia {
+.weekday {
   padding-bottom: 0.9rem;
-  color: var(--tusz-cichy);
+  color: var(--text-muted);
 }
 
 h1 {
@@ -44,28 +44,28 @@ h1 {
   font-size: clamp(1.15rem, 3vw, 1.5rem);
 }
 
-.wstep,
-.data-jutra {
+.intro,
+.tomorrow-date {
   margin-bottom: 0.25rem;
-  color: var(--tusz-cichy);
+  color: var(--text-muted);
 }
 
-.imiona {
+.names {
   margin: 0;
   padding: 0;
-  font-family: var(--szeryfowy);
+  font-family: var(--font-serif);
   font-size: clamp(1.9rem, 6.5vw, 3.5rem);
   font-weight: 700;
   line-height: 1.2;
   list-style: none;
 
-  &.male {
+  &.small {
     font-size: 1.5rem;
     line-height: 1.4;
   }
 }
 
-.obok {
+.side-by-side {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 2rem clamp(2rem, 6vw, 4rem);
@@ -79,14 +79,14 @@ form {
   gap: 0.5rem;
 }
 
-.z-listy {
+.from-list {
   min-height: 9rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--linia);
+  border-top: 1px solid var(--border);
 }
 
 @media (width < 30rem) {
-  .dzis {
+  .today {
     grid-template-columns: 1fr;
   }
 }

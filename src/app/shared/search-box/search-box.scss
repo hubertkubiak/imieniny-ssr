@@ -2,7 +2,7 @@
   display: block;
 }
 
-.pole {
+.field {
   position: relative;
 }
 
@@ -12,10 +12,10 @@ ul {
   inset: calc(100% + 4px) 0 auto;
   margin: 0;
   padding: 4px;
-  border: 1px solid var(--linia-mocna);
-  border-radius: var(--promien);
-  background: var(--kartka);
-  box-shadow: var(--cien);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   list-style: none;
 }
 
@@ -25,11 +25,11 @@ li {
   cursor: pointer;
 
   &:hover {
-    background: var(--tlo);
+    background: var(--background);
   }
 
   &[aria-selected='true'] {
-    background: var(--akcent-tlo);
+    background: var(--accent-background);
     color: #fff;
   }
 }

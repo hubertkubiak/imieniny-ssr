@@ -1,4 +1,4 @@
-.naglowek {
+.header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -31,21 +31,21 @@ ol {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr));
   gap: 1px;
-  border: 1px solid var(--linia);
-  border-radius: var(--promien);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--kartka);
+  background: var(--surface);
 
   > li {
     padding: 0.6rem 0.8rem 0.9rem;
-    box-shadow: 0 0 0 1px var(--linia);
+    box-shadow: 0 0 0 1px var(--border);
   }
 }
 
 time {
   display: block;
   margin-bottom: 0.2rem;
-  font-family: var(--szeryfowy);
+  font-family: var(--font-serif);
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
@@ -55,12 +55,12 @@ ul {
   font-size: 0.95rem;
 }
 
-.dzis {
-  // Link po najechaniu i focus używają akcentu; na czerwonym tle musi być biały.
-  --akcent: #fff;
-  --linia-mocna: rgb(255 255 255 / 60%);
+.today {
+  // Hovered links and focus rings use the accent color, which must be white on the red background.
+  --accent: #fff;
+  --border-strong: rgb(255 255 255 / 60%);
 
-  background: var(--akcent-tlo);
+  background: var(--accent-background);
   color: #fff;
 }
 

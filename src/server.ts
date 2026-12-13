@@ -7,52 +7,52 @@ import {
 import express from 'express';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import type { KontekstSerwera } from './app/server-file-backend';
+import type { ServerContext } from './app/server-file-backend';
 
-const folderPrzegladarki = join(import.meta.dirname, '../browser');
-/** W `ng serve` nie ma folderu z buildem, wtedy dane idą przez fetch. */
-const kontekst: KontekstSerwera | undefined = existsSync(join(folderPrzegladarki, 'data'))
-  ? { folderPrzegladarki }
+const browserFolder = join(import.meta.dirname, '../browser');
+/** There is no build folder in `ng serve`, so the data goes through fetch there. */
+const context: ServerContext | undefined = existsSync(join(browserFolder, 'data'))
+  ? { browserFolder }
   : undefined;
 
-const ROK = 'public, max-age=31536000, immutable';
-const DOBA = 'public, max-age=86400';
-const PIEC_MINUT = 'public, max-age=300';
+const ONE_YEAR = 'public, max-age=31536000, immutable';
+const ONE_DAY = 'public, max-age=86400';
+const FIVE_MINUTES = 'public, max-age=300';
 
-/** Nazwy z hashem treści (np. `main-OED5NCTO.js`) nigdy nie zmieniają zawartości. */
-const PLIK_Z_HASHEM = /-[\w-]{8}\.(js|css)$/;
-const STRONA_Z_PRERENDERU = /^\/(imie|kalendarz)\/[^/]+\/?$/;
+/** Files with a content hash in the name (e.g. `main-OED5NCTO.js`) never change. */
+const HASHED_FILE = /-[\w-]{8}\.(js|css)$/;
+const PRERENDERED_PAGE = /^\/(imie|kalendarz)\/[^/]+\/?$/;
 
 const app = express();
 app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
 app.use(
-  express.static(folderPrzegladarki, {
+  express.static(browserFolder, {
     index: false,
     redirect: false,
-    setHeaders: (res, sciezka) => {
-      res.setHeader('Cache-Control', PLIK_Z_HASHEM.test(basename(sciezka)) ? ROK : DOBA);
+    setHeaders: (res, path) => {
+      res.setHeader('Cache-Control', HASHED_FILE.test(basename(path)) ? ONE_YEAR : ONE_DAY);
     },
   }),
 );
 
 app.use((req, res, next) => {
   angularApp
-    .handle(req, kontekst)
-    .then((odpowiedz) => {
-      if (!odpowiedz) return next();
-      odpowiedz.headers.set('Cache-Control', cacheControl(req.path, odpowiedz.status));
-      return writeResponseToNodeResponse(odpowiedz, res);
+    .handle(req, context)
+    .then((response) => {
+      if (!response) return next();
+      response.headers.set('Cache-Control', cacheControl(req.path, response.status));
+      return writeResponseToNodeResponse(response, res);
     })
     .catch(next);
 });
 
-function cacheControl(sciezka: string, status: number): string {
+function cacheControl(path: string, status: number): string {
   if (status !== 200) return 'no-cache';
-  if (sciezka === '/') return PIEC_MINUT;
-  // HTML wskazuje na pliki z hashem, więc rok w cache zepsułby stronę po wdrożeniu nowej wersji.
-  return STRONA_Z_PRERENDERU.test(sciezka) ? DOBA : 'no-cache';
+  if (path === '/') return FIVE_MINUTES;
+  // The HTML points to hashed files, so a one-year cache would break the page after a new release.
+  return PRERENDERED_PAGE.test(path) ? ONE_DAY : 'no-cache';
 }
 
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
@@ -62,9 +62,9 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
       throw error;
     }
 
-    console.log(`Serwer działa: http://localhost:${port}`);
+    console.log(`Server running: http://localhost:${port}`);
   });
 }
 
-/** Używany przez Angular CLI (dev server i build). */
+/** Used by the Angular CLI (dev server and build). */
 export const reqHandler = createNodeRequestHandler(app);

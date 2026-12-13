@@ -1,0 +1,63 @@
+<h1>Moje imieniny</h1>
+<p>Lista zostaje w tej przeglądarce, nigdzie jej nie wysyłamy.</p>
+
+<form novalidate (submit)="$event.preventDefault(); add()">
+  <app-search-box
+    inputId="name"
+    label="Imię"
+    placeholder="np. Katarzyna"
+    [formField]="personForm.name"
+  />
+  <div>
+    <label for="label">Etykieta (opcjonalnie)</label>
+    <input
+      id="label"
+      type="text"
+      autocomplete="off"
+      placeholder="np. Kasia z pracy"
+      aria-describedby="label-error"
+      [formField]="personForm.label"
+    />
+    <p id="label-error" class="error">
+      @if (personForm.label().touched()) {
+        {{ personForm.label().errors()[0]?.message }}
+      }
+    </p>
+  </div>
+  <button type="submit">Dodaj</button>
+</form>
+
+<p class="message" role="status">{{ message() }}</p>
+
+@if (index.error()) {
+  <p class="error" role="alert">Nie udało się pobrać dat imienin. Odśwież stronę.</p>
+} @else if (people(); as people) {
+  <ul>
+    @for (person of people; track person.id) {
+      <li>
+        <span class="person">
+          <a [routerLink]="['/imie', person.slug]">{{ person.label || person.name }}</a>
+          @if (person.label) {
+            <span class="quiet">{{ person.name }}</span>
+          }
+        </span>
+        @if (person.next; as next) {
+          <time [attr.datetime]="next.date">{{ formatDay(next.date) }}</time>
+          <app-countdown [days]="next.days" />
+        } @else {
+          <span class="quiet">brak w kalendarzu</span>
+        }
+        <button
+          type="button"
+          class="quiet"
+          [attr.aria-label]="'Usuń: ' + (person.label || person.name)"
+          (click)="remove(person)"
+        >
+          Usuń
+        </button>
+      </li>
+    } @empty {
+      <li>Lista jest pusta. Dodaj kogoś, a pokażemy, ile dni zostało do jego imienin.</li>
+    }
+  </ul>
+}

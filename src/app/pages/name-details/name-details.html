@@ -1,0 +1,42 @@
+<h1>Imieniny {{ genitiveName() }}</h1>
+
+<p class="dates">
+  @for (item of dates(); track item.date) {
+    <time [attr.datetime]="item.date">{{ item.label }}</time>{{ $last ? '' : ', ' }}
+  }
+</p>
+@if (hasLeapDay()) {
+  <p>W latach nieprzestępnych imieniny z 29 lutego pokazujemy 28 lutego.</p>
+}
+
+<!-- The CSS reserves the space, so that the content does not jump after hydration -->
+<p class="next-date">
+  @if (next(); as next) {
+    Najbliższe:
+    <time [attr.datetime]="next.date">{{ formatDay(next.date) }}</time>
+    <app-countdown [days]="next.days" />
+  }
+</p>
+
+<div class="actions">
+  <button
+    type="button"
+    [class.quiet]="isOnList()"
+    [attr.aria-disabled]="isOnList() || null"
+    (click)="add()"
+  >
+    {{ isOnList() ? '✓ Na Twojej liście' : 'Dodaj do moich' }}
+  </button>
+  <a routerLink="/moje">Moja lista</a>
+</div>
+
+<nav aria-labelledby="in-calendar">
+  <h2 id="in-calendar">Zobacz w kalendarzu</h2>
+  <ul>
+    @for (month of months(); track month.number) {
+      <li>
+        <a [routerLink]="['/kalendarz', month.number]">{{ month.name }}</a>
+      </li>
+    }
+  </ul>
+</nav>

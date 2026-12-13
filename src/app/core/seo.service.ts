@@ -1,43 +1,43 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { ADRES_WITRYNY, NAZWA_WITRYNY } from './witryna';
+import { SITE_NAME, SITE_URL } from './site';
 
-export interface DaneSeo {
-  tytul: string;
-  opis: string;
-  /** Ścieżka kanoniczna, np. `/imie/lucja`. Bez niej strona dostaje `noindex`. */
-  sciezka?: string;
+export interface SeoData {
+  title: string;
+  description: string;
+  /** Canonical path, e.g. `/imie/lucja`. Without it the page gets `noindex`. */
+  path?: string;
 }
 
-/** Ustawia tytuł, opis, Open Graph i `canonical`. Wywołuje ją każda strona. */
+/** Sets the title, description, Open Graph tags and `canonical`. Called by every page. */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  ustaw({ tytul, opis, sciezka }: DaneSeo): void {
-    this.title.setTitle(tytul);
-    this.meta.updateTag({ name: 'description', content: opis });
-    this.meta.updateTag({ property: 'og:title', content: tytul });
-    this.meta.updateTag({ property: 'og:description', content: opis });
+  update({ title, description, path }: SeoData): void {
+    this.title.setTitle(title);
+    this.meta.updateTag({ name: 'description', content: description });
+    this.meta.updateTag({ property: 'og:title', content: title });
+    this.meta.updateTag({ property: 'og:description', content: description });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:locale', content: 'pl_PL' });
-    this.meta.updateTag({ property: 'og:site_name', content: NAZWA_WITRYNY });
+    this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
 
-    if (sciezka === undefined) {
+    if (path === undefined) {
       this.meta.updateTag({ name: 'robots', content: 'noindex' });
       this.meta.removeTag('property="og:url"');
       this.canonical()?.remove();
       return;
     }
-    const url = ADRES_WITRYNY + sciezka;
+    const url = SITE_URL + path;
     this.meta.removeTag('name="robots"');
     this.meta.updateTag({ property: 'og:url', content: url });
-    this.ustawCanonical(url);
+    this.setCanonical(url);
   }
 
-  private ustawCanonical(url: string): void {
+  private setCanonical(url: string): void {
     let link = this.canonical();
     if (!link) {
       link = this.document.createElement('link');

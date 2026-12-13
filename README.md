@@ -32,7 +32,7 @@ npm run serve:ssr:imieniny    # serwer produkcyjny: http://localhost:4000
 npm test
 ```
 
-`npm start`, `npm run build` i `npm test` najpierw same generują `imiona.json`, `sitemap.xml` i `robots.txt`. Tych plików nie ma w repozytorium.
+`npm start`, `npm run build` i `npm test` najpierw same generują `names.json`, `sitemap.xml` i `robots.txt`. Tych plików nie ma w repozytorium.
 
 ## Trasy i tryby renderowania
 
@@ -40,7 +40,7 @@ npm test
 |---|---|---|
 | `/` | Server | Treść zmienia się codziennie. Prerender pokazywałby imiona z dnia buildu. |
 | `/imie/:slug` | Prerender | Daty imienin się nie zmieniają, więc 539 stron powstaje raz, w trakcie buildu. |
-| `/kalendarz/:miesiac` | Prerender | To samo: 12 stałych stron. |
+| `/kalendarz/:month` | Prerender | To samo: 12 stałych stron. |
 | `/kalendarz` | Server | Tylko przekierowanie na bieżący miesiąc. |
 | `/moje` | Client | Lista jest w `localStorage`, serwer nie ma do niej dostępu. |
 | `**` | Server | Strona błędu z prawdziwym statusem HTTP 404. |
@@ -55,9 +55,9 @@ Nieznane imię, np. `/imie/nieznane`, też zwraca 404. Guard `canMatch` nie dopa
 
 ## Jak to działa
 
-**Strefa czasowa.** „Dziś” jest zawsze liczone w `Europe/Warsaw`, bez względu na strefę serwera i przeglądarki. Odpowiada za to `dzisWarszawa()` w [`daty.ts`](src/app/core/daty.ts).
+**Strefa czasowa.** „Dziś” jest zawsze liczone w `Europe/Warsaw`, bez względu na strefę serwera i przeglądarki. Odpowiada za to `todayInWarsaw()` w [`dates.ts`](src/app/core/dates.ts).
 
-**Hydracja.** Strony z prerenderu nie wiedzą, jaki jest dzień, więc licznik „za X dni” i wyróżnienie dzisiejszej daty pojawiają się dopiero po hydracji ([`po-hydracji.ts`](src/app/core/po-hydracji.ts)). Strona główna przekazuje przeglądarce datę użytą przez serwer, a potem sprawdza ją ponownie. Dzięki temu HTML z cache nie pokazuje po północy wczorajszych imion.
+**Hydracja.** Strony z prerenderu nie wiedzą, jaki jest dzień, więc licznik „za X dni” i wyróżnienie dzisiejszej daty pojawiają się dopiero po hydracji ([`after-hydration.ts`](src/app/core/after-hydration.ts)). Strona główna przekazuje przeglądarce datę użytą przez serwer, a potem sprawdza ją ponownie. Dzięki temu HTML z cache nie pokazuje po północy wczorajszych imion.
 
 **Widget z listą.** Blok `@defer (hydrate on viewport)` hydratuje się, gdy użytkownik do niego przewinie. Dopiero wtedy czyta `localStorage`.
 
@@ -83,7 +83,7 @@ Strony z prerenderu nie mają rocznego cache, bo ich HTML wskazuje na pliki JS z
 ```
 src/app/
   core/      daty, odmiana imion, dane, localStorage, SEO
-  pages/     home, imie, kalendarz, moje, not-found
+  pages/     home, name-details, calendar, my-list, not-found
   shared/    wyszukiwarka, link z imieniem, licznik dni
 scripts/     generowanie indeksu imion, sitemap.xml i robots.txt
 public/data/imieniny.json    źródło danych
@@ -93,13 +93,13 @@ public/data/imieniny.json    źródło danych
 
 Plik [`imieniny.json`](public/data/imieniny.json) został przygotowany przez model językowy na podstawie popularnego polskiego kalendarza imienin i nie był porównany z żadnym źródłem. Przed publicznym użyciem sprawdź go ręcznie. Skrypt pilnuje tylko formatu: 366 dni, od 2 do 5 imion na dzień.
 
-Dopełniacz w tytułach („Imieniny Łucji”) tworzą reguły z [`odmiana.ts`](src/app/core/odmiana.ts). Po dodaniu nietypowego imienia sprawdź, czy nie potrzebuje wyjątku.
+Dopełniacz w tytułach („Imieniny Łucji”) tworzą reguły z [`declension.ts`](src/app/core/declension.ts). Po dodaniu nietypowego imienia sprawdź, czy nie potrzebuje wyjątku.
 
 ## Wdrożenie
 
 Aplikacja potrzebuje hostingu z Node, np. Render albo Fly.io.
 
-1. Ustaw swoją domenę w [`witryna.ts`](src/app/core/witryna.ts). Trafia do `canonical`, Open Graph i `sitemap.xml`.
+1. Ustaw swoją domenę w [`site.ts`](src/app/core/site.ts). Trafia do `canonical`, Open Graph i `sitemap.xml`.
 2. Build: `npm ci && npm run build`. Start: `npm run serve:ssr:imieniny`.
 3. Ustaw zmienną `NG_ALLOWED_HOSTS` na swoją domenę, np. `imieniny.pl`. Bez niej Angular odpowiada na żądania błędem 400.
 

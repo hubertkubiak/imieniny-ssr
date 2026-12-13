@@ -4,39 +4,40 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { from, Observable } from 'rxjs';
 
-/** Kontekst, który `server.ts` przekazuje do `angularApp.handle()`. */
-export interface KontekstSerwera {
-  folderPrzegladarki: string;
+/** The context that `server.ts` passes to `angularApp.handle()`. */
+export interface ServerContext {
+  browserFolder: string;
 }
 
-const PLIK_DANYCH = /^\/data\/(imieniny|imiona)\.json$/;
+const DATA_FILE = /^\/data\/(imieniny|names)\.json$/;
 
-/** Pliki nie zmieniają się w trakcie życia procesu i są wspólne dla wszystkich żądań. */
-const pliki = new Map<string, Promise<unknown>>();
+/** The files do not change during the life of the process and are shared by all requests. */
+const files = new Map<string, Promise<unknown>>();
 
 /**
- * Backend `HttpClient` na serwerze: dane z `/data/` czyta z dysku, zamiast wysyłać żądanie HTTP
- * do samego siebie. Podmieniamy backend, a nie dodajemy interceptor, bo transfer cache działa
- * tuż przed backendem i interceptor by go ominął. W trakcie buildu i w `ng serve` nie ma
- * kontekstu, więc żądanie idzie zwykłym fetch, który obsługuje Angular CLI.
+ * The `HttpClient` backend on the server: reads `/data/` from disk instead of sending an HTTP
+ * request to itself. It replaces the backend rather than adding an interceptor, because the
+ * transfer cache runs right before the backend and an interceptor would bypass it. There is no
+ * context during the build and in `ng serve`, so the request goes through a regular fetch, which
+ * the Angular CLI handles.
  */
 @Injectable()
 export class ServerFileBackend extends FetchBackend {
-  private readonly kontekst = inject(REQUEST_CONTEXT) as KontekstSerwera | null;
+  private readonly context = inject(REQUEST_CONTEXT) as ServerContext | null;
 
-  override handle(zadanie: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
-    const { pathname } = new URL(zadanie.url, 'http://localhost');
-    if (!this.kontekst || !PLIK_DANYCH.test(pathname)) return super.handle(zadanie);
-    return from(this.odpowiedz(join(this.kontekst.folderPrzegladarki, pathname), zadanie.url));
+  override handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
+    const { pathname } = new URL(request.url, 'http://localhost');
+    if (!this.context || !DATA_FILE.test(pathname)) return super.handle(request);
+    return from(this.respond(join(this.context.browserFolder, pathname), request.url));
   }
 
-  private async odpowiedz(sciezka: string, url: string): Promise<HttpResponse<unknown>> {
-    let dane = pliki.get(sciezka);
-    if (!dane) {
-      dane = readFile(sciezka, 'utf8').then((tekst) => JSON.parse(tekst));
-      pliki.set(sciezka, dane);
-      dane.catch(() => pliki.delete(sciezka));
+  private async respond(path: string, url: string): Promise<HttpResponse<unknown>> {
+    let data = files.get(path);
+    if (!data) {
+      data = readFile(path, 'utf8').then((text) => JSON.parse(text));
+      files.set(path, data);
+      data.catch(() => files.delete(path));
     }
-    return new HttpResponse({ body: await dane, status: 200, url });
+    return new HttpResponse({ body: await data, status: 200, url });
   }
 }

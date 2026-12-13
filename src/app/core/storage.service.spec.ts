@@ -2,34 +2,34 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StorageService } from './storage.service';
 
-function utworz(platforma: 'browser' | 'server'): StorageService {
-  TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: platforma }] });
+function create(platform: 'browser' | 'server'): StorageService {
+  TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: platform }] });
   return TestBed.inject(StorageService);
 }
 
 describe('StorageService', () => {
   beforeEach(() => localStorage.clear());
 
-  it('na serwerze nie rzuca błędu i nie dotyka localStorage', () => {
-    localStorage.setItem('klucz', '1');
-    const storage = utworz('server');
+  it('does not throw or touch localStorage on the server', () => {
+    localStorage.setItem('key', '1');
+    const storage = create('server');
 
-    expect(storage.odczytaj('klucz')).toBeNull();
-    expect(storage.zapisz('klucz', 2)).toBe(false);
-    expect(() => storage.nasluchuj('klucz', () => undefined)).not.toThrow();
-    expect(localStorage.getItem('klucz')).toBe('1');
+    expect(storage.read('key')).toBeNull();
+    expect(storage.write('key', 2)).toBe(false);
+    expect(() => storage.watch('key', () => undefined)).not.toThrow();
+    expect(localStorage.getItem('key')).toBe('1');
   });
 
-  it('w przeglądarce zapisuje i odczytuje wartość', () => {
-    const storage = utworz('browser');
+  it('writes and reads a value in the browser', () => {
+    const storage = create('browser');
 
-    expect(storage.zapisz('klucz', { a: 1 })).toBe(true);
-    expect(storage.odczytaj('klucz')).toEqual({ a: 1 });
-    expect(storage.odczytaj('brak')).toBeNull();
+    expect(storage.write('key', { a: 1 })).toBe(true);
+    expect(storage.read('key')).toEqual({ a: 1 });
+    expect(storage.read('missing')).toBeNull();
   });
 
-  it('traktuje uszkodzony JSON jak brak wartości', () => {
-    localStorage.setItem('klucz', '{nie json');
-    expect(utworz('browser').odczytaj('klucz')).toBeNull();
+  it('treats corrupted JSON as a missing value', () => {
+    localStorage.setItem('key', '{not json');
+    expect(create('browser').read('key')).toBeNull();
   });
 });

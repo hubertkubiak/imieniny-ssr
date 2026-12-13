@@ -1,32 +1,32 @@
 import { inject } from '@angular/core';
 import { PrerenderFallback, RenderMode, ServerRoute } from '@angular/ssr';
 import { firstValueFrom } from 'rxjs';
-import { ImieninyDataService } from './core/imieniny-data.service';
+import { NameDayDataService } from './core/name-day-data.service';
 
 export const serverRoutes: ServerRoute[] = [
-  // „Dziś” zmienia się codziennie, więc HTML powstaje przy żądaniu.
+  // "Today" changes daily, so the HTML is rendered on request.
   { path: '', renderMode: RenderMode.Server },
   {
     path: 'imie/:slug',
     renderMode: RenderMode.Prerender,
-    // Nieznane slugi renderuje serwer, żeby mógł odpowiedzieć statusem 404.
+    // Unknown slugs are rendered by the server, so that it can respond with a 404 status.
     fallback: PrerenderFallback.Server,
     async getPrerenderParams() {
-      const indeks = await firstValueFrom(inject(ImieninyDataService).indeks$);
-      return Object.keys(indeks).map((slug) => ({ slug }));
+      const index = await firstValueFrom(inject(NameDayDataService).index$);
+      return Object.keys(index).map((slug) => ({ slug }));
     },
   },
-  // Samo przekierowanie na bieżący miesiąc.
+  // Just a redirect to the current month.
   { path: 'kalendarz', renderMode: RenderMode.Server },
   {
-    path: 'kalendarz/:miesiac',
+    path: 'kalendarz/:month',
     renderMode: RenderMode.Prerender,
     fallback: PrerenderFallback.Server,
     async getPrerenderParams() {
-      return Array.from({ length: 12 }, (_, i) => ({ miesiac: String(i + 1).padStart(2, '0') }));
+      return Array.from({ length: 12 }, (_, i) => ({ month: String(i + 1).padStart(2, '0') }));
     },
   },
-  // Lista żyje w localStorage, serwer nie ma czego renderować.
+  // The list lives in localStorage, so the server has nothing to render.
   { path: 'moje', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server, status: 404 },
 ];

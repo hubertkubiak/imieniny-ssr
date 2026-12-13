@@ -1,0 +1,33 @@
+<div class="header">
+  <h1>{{ name() }}</h1>
+  <nav aria-label="Miesiące">
+    <a
+      [routerLink]="['/kalendarz', previous().number]"
+      [attr.aria-label]="'Poprzedni miesiąc: ' + previous().name"
+    >
+      <span aria-hidden="true">←</span> {{ previous().name }}
+    </a>
+    <a
+      [routerLink]="['/kalendarz', next().number]"
+      [attr.aria-label]="'Następny miesiąc: ' + next().name"
+    >
+      {{ next().name }} <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</div>
+
+<ol>
+  @for (day of days(); track day.date) {
+    <li
+      [class.today]="day.date === todayMonthDay()"
+      [attr.aria-current]="day.date === todayMonthDay() ? 'date' : null"
+    >
+      <time [attr.datetime]="day.date">{{ day.number }}</time>
+      <ul [attr.aria-label]="day.label">
+        @for (name of day.names; track name) {
+          <li><app-name-chip [name]="name" /></li>
+        }
+      </ul>
+    </li>
+  }
+</ol>

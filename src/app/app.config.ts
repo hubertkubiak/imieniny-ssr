@@ -16,14 +16,14 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'pl' },
-    // Od Angulara 22 fetch jest domyślnym backendem, więc withFetch() jest zbędne (deprecated).
+    // Since Angular 22 fetch is the default backend, so withFetch() is redundant (deprecated).
     provideHttpClient(),
     provideRouter(
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    // Inkrementalna hydracja też jest domyślna od wersji 22, bez withIncrementalHydration().
+    // Incremental hydration is also on by default since version 22, without withIncrementalHydration().
     provideClientHydration(
       withEventReplay(),
       withHttpTransferCacheOptions({ filter: ({ url }) => url.includes('/data/') }),

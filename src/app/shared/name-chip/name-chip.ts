@@ -1,15 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { utworzSlug } from '../../core/slug';
+import { createSlug } from '../../core/slug';
 
-/** Imię jako link do jego strony. */
+/** A name as a link to its page. */
 @Component({
   selector: 'app-name-chip',
   imports: [RouterLink],
-  template: `<a [routerLink]="['/imie', slug()]">{{ imie() }}</a>`,
+  template: `<a [routerLink]="['/imie', slug()]">{{ name() }}</a>`,
   styleUrl: './name-chip.scss',
 })
 export class NameChip {
-  readonly imie = input.required<string>();
-  protected readonly slug = computed(() => utworzSlug(this.imie()));
+  readonly name = input.required<string>();
+  protected readonly slug = computed(() => createSlug(this.name()));
 }

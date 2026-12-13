@@ -12,85 +12,85 @@ import {
   TransferState,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { dodajDni, formatujDzien, formatujDzienRoku, nazwaDniaTygodnia } from '../../core/daty';
-import { DzisService } from '../../core/dzis.service';
-import { ImieninyDataService, imionaNaDzien } from '../../core/imieniny-data.service';
-import { KalendarzImienin } from '../../core/imieniny.model';
+import { addDays, formatDay, formatMonthDay, weekdayName } from '../../core/dates';
+import { NameDayDataService, namesOnDay } from '../../core/name-day-data.service';
+import { NameDayCalendar } from '../../core/name-day.model';
 import { SeoService } from '../../core/seo.service';
-import { utworzSlug } from '../../core/slug';
+import { createSlug } from '../../core/slug';
+import { TodayService } from '../../core/today.service';
 import { NameChip } from '../../shared/name-chip/name-chip';
 import { SearchBox } from '../../shared/search-box/search-box';
-import { NajblizszeZListy } from './najblizsze-z-listy/najblizsze-z-listy';
+import { UpcomingFromList } from './upcoming-from-list/upcoming-from-list';
 
-const DZIS_SERWERA = makeStateKey<string>('dzis');
+const SERVER_TODAY = makeStateKey<string>('today');
 
 @Component({
   selector: 'app-home',
-  imports: [NajblizszeZListy, NameChip, SearchBox],
+  imports: [NameChip, SearchBox, UpcomingFromList],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
   private readonly router = inject(Router);
-  private readonly dane = inject(ImieninyDataService);
-  private readonly dzisService = inject(DzisService);
+  private readonly data = inject(NameDayDataService);
+  private readonly todayService = inject(TodayService);
 
-  readonly kalendarz = input.required<KalendarzImienin>();
+  readonly calendar = input.required<NameDayCalendar>();
 
-  private readonly dzis = signal(this.poczatkoweDzis());
-  protected readonly szukane = signal('');
-  protected readonly nieznane = signal('');
+  private readonly currentDay = signal(this.initialDay());
+  protected readonly query = signal('');
+  protected readonly unknownName = signal('');
 
-  protected readonly dzisiaj = computed(() => this.opiszDzien(this.dzis()));
-  protected readonly jutro = computed(() => this.opiszDzien(dodajDni(this.dzis(), 1)));
+  protected readonly today = computed(() => this.describeDay(this.currentDay()));
+  protected readonly tomorrow = computed(() => this.describeDay(addDays(this.currentDay(), 1)));
 
   constructor() {
-    // HTML mógł poleżeć w cache przez północ, więc po hydracji sprawdzamy datę jeszcze raz.
-    afterNextRender(() => this.dzis.set(this.dzisService.dzis()));
+    // The HTML may have been cached past midnight, so check the date again after hydration.
+    afterNextRender(() => this.currentDay.set(this.todayService.today()));
 
     const seo = inject(SeoService);
     effect(() => {
-      const { data, imiona } = this.dzisiaj();
-      const lista = imiona.join(', ');
-      seo.ustaw({
-        tytul: `Imieniny dziś: ${lista}`,
-        opis: `Dziś jest ${data}. Imieniny obchodzą: ${lista}. Sprawdź, kto świętuje jutro, i znajdź datę imienin dowolnej osoby.`,
-        sciezka: '/',
+      const { label, names } = this.today();
+      const list = names.join(', ');
+      seo.update({
+        title: `Imieniny dziś: ${list}`,
+        description: `Dziś jest ${label}. Imieniny obchodzą: ${list}. Sprawdź, kto świętuje jutro, i znajdź datę imienin dowolnej osoby.`,
+        path: '/',
       });
     });
   }
 
-  protected przejdz(slug: string): void {
+  protected openName(slug: string): void {
     void this.router.navigate(['/imie', slug]);
   }
 
-  /** Enter bez wybranej podpowiedzi: przechodzi tylko przy dokładnym trafieniu. */
-  protected szukaj(): void {
-    const tekst = this.szukane().trim();
-    const slug = utworzSlug(tekst);
+  /** Enter without a selected suggestion: navigates only on an exact match. */
+  protected search(): void {
+    const text = this.query().trim();
+    const slug = createSlug(text);
     if (!slug) return;
-    this.dane.czyIstnieje(slug).subscribe((istnieje) => {
-      if (istnieje) this.przejdz(slug);
-      else this.nieznane.set(tekst);
+    this.data.exists(slug).subscribe((exists) => {
+      if (exists) this.openName(slug);
+      else this.unknownName.set(text);
     });
   }
 
-  /** Przy hydracji bierze datę użytą przez serwer, żeby DOM zgadzał się z jego HTML-em. */
-  private poczatkoweDzis(): string {
-    const stan = inject(TransferState);
-    const dzis = stan.get(DZIS_SERWERA, null) ?? this.dzisService.dzis();
-    if (isPlatformServer(inject(PLATFORM_ID))) stan.set(DZIS_SERWERA, dzis);
-    return dzis;
+  /** During hydration, uses the date the server used, so that the DOM matches its HTML. */
+  private initialDay(): string {
+    const state = inject(TransferState);
+    const day = state.get(SERVER_TODAY, null) ?? this.todayService.today();
+    if (isPlatformServer(inject(PLATFORM_ID))) state.set(SERVER_TODAY, day);
+    return day;
   }
 
-  private opiszDzien(dzien: string) {
+  private describeDay(day: string) {
     return {
-      dzien,
-      data: formatujDzien(dzien),
-      dzienTygodnia: nazwaDniaTygodnia(dzien),
-      numer: Number(dzien.slice(8)),
-      miesiac: formatujDzienRoku(dzien.slice(5)).split(' ')[1],
-      imiona: imionaNaDzien(this.kalendarz(), dzien),
+      day,
+      label: formatDay(day),
+      weekday: weekdayName(day),
+      dayNumber: Number(day.slice(8)),
+      month: formatMonthDay(day.slice(5)).split(' ')[1],
+      names: namesOnDay(this.calendar(), day),
     };
   }
 }

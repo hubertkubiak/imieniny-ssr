@@ -1,19 +1,19 @@
 import { Component, computed, input } from '@angular/core';
 
-/** Licznik „za X dni”. Wartość zależy od „dziś”, więc pokazuj go dopiero po hydracji. */
+/** A "za X dni" countdown. The value depends on "today", so show it only after hydration. */
 @Component({
   selector: 'app-countdown',
-  template: `{{ tekst() }}`,
+  template: `{{ text() }}`,
   styleUrl: './countdown.scss',
-  host: { '[class.dzis]': 'dni() === 0' },
+  host: { '[class.today]': 'days() === 0' },
 })
 export class Countdown {
-  readonly dni = input.required<number>();
+  readonly days = input.required<number>();
 
-  protected readonly tekst = computed(() => {
-    const dni = this.dni();
-    if (dni === 0) return 'dziś!';
-    if (dni === 1) return 'jutro';
-    return `za ${dni} dni`;
+  protected readonly text = computed(() => {
+    const days = this.days();
+    if (days === 0) return 'dziś!';
+    if (days === 1) return 'jutro';
+    return `za ${days} dni`;
   });
 }

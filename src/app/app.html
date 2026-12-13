@@ -1,4 +1,4 @@
-<a class="pomin" href="#tresc" (click)="$event.preventDefault(); tresc.focus()"
+<a class="skip-link" href="#content" (click)="$event.preventDefault(); content.focus()"
   >Przejdź do treści</a
 >
 
@@ -7,20 +7,20 @@
   <nav aria-label="Główna nawigacja">
     <a
       routerLink="/"
-      routerLinkActive="aktywny"
+      routerLinkActive="active"
       ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       >Dziś</a
     >
-    <!-- /kalendarz przekierowuje na bieżący miesiąc; „aktywny” obejmuje wszystkie miesiące -->
-    <a routerLink="/kalendarz" routerLinkActive="aktywny" [ariaCurrentWhenActive]="true"
+    <!-- /kalendarz redirects to the current month; "active" covers all months -->
+    <a routerLink="/kalendarz" routerLinkActive="active" [ariaCurrentWhenActive]="true"
       >Kalendarz</a
     >
-    <a routerLink="/moje" routerLinkActive="aktywny" ariaCurrentWhenActive="page">Moje</a>
+    <a routerLink="/moje" routerLinkActive="active" ariaCurrentWhenActive="page">Moje</a>
   </nav>
 </header>
 
-<main #tresc id="tresc" tabindex="-1">
+<main #content id="content" tabindex="-1">
   <router-outlet />
 </main>
 

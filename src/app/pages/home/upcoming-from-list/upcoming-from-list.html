@@ -1,0 +1,22 @@
+@if (!today()) {
+  <p>Wczytuję Twoją listę…</p>
+} @else if (isEmpty()) {
+  <p>Nikogo tu jeszcze nie ma. <a routerLink="/moje">Dodaj pierwszą osobę</a></p>
+} @else if (index.error()) {
+  <p>Nie udało się pobrać dat imienin. Odśwież stronę.</p>
+} @else if (upcoming(); as people) {
+  <ul>
+    @for (person of people; track person.id) {
+      <li>
+        <a [routerLink]="['/imie', person.slug]">{{ person.label || person.name }}</a>
+        @if (person.next; as next) {
+          <time [attr.datetime]="next.date">{{ formatDay(next.date) }}</time>
+          <app-countdown [days]="next.days" />
+        }
+      </li>
+    }
+  </ul>
+  <p><a routerLink="/moje">Cała lista</a></p>
+} @else {
+  <p>Wczytuję Twoją listę…</p>
+}
