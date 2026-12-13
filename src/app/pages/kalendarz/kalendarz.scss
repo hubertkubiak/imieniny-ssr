@@ -47,7 +47,6 @@ time {
   margin-bottom: 0.2rem;
   font-family: var(--szeryfowy);
   font-size: 1.75rem;
-  font-variant-numeric: lining-nums;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -66,6 +65,10 @@ ul {
 }
 
 @media (width < 30rem) {
+  ol {
+    grid-template-columns: 1fr;
+  }
+
   ol > li {
     display: grid;
     grid-template-columns: 3rem 1fr;
